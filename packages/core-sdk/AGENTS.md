@@ -11,6 +11,7 @@
 - `constants.ts` mirrors iris-core contract constants only; rate and LLTV params are WAD-scaled, venue indices RAY-scaled, venue prices ORACLE_PRICE_SCALE-scaled.
 - Entity folders under `src/modules/` own their class, `*Utils`, `fetch.ts`, and barrel, e.g. `position/`, `loan/`, `venue/`.
 - `Venue` is abstract; each subclass lives in `src/modules/venue/<venue>/` and carries an offline rate model matching its onchain adapter bit-for-bit.
+- `SparkLendMath` matches the SparkLend Pool at revision 4 (`sparklend-v1-core` v1.0.0, as verified on Sourcify); compare against that, not the repo's HEAD, whose revision 5 flips the rounding. There is no revision guard yet, so a Pool upgrade to revision 5 needs its own math variant.
 - Treat venue fields as live observations of the evaluated block; never compose position math with venue data from another block.
 - Fetchers accept a viem `Client` and return core-sdk classes, e.g. `fetchLoan(pod, client)`. A fetcher that resolves its contract from the registry resolves missing chain ids with `parameters.chainId ?? (await getChainId(client))`, then narrows via `ChainUtils.isSupportedChainId`; one taking an explicit address skips both, so it stays batchable.
 - Fetch params pass through viem call fields: `blockNumber`, `blockTag`, `stateOverride`.
