@@ -5,7 +5,7 @@ import { ChainId } from "../chain.js";
 import { Token } from "../modules/token/Token.js";
 import { getPermitTypedData, SIMPLE_PERMIT_TOKENS } from "./permit.js";
 
-const { cbBTC, stETH, USDC, WETH, wstETH } = CHAIN_ADDRESSES[ChainId.EthMainnet].tokens;
+const { cbBTC, stETH, USDC, WETH, wstETH, weETH } = CHAIN_ADDRESSES[ChainId.EthMainnet].tokens;
 
 describe("getPermitTypedData", () => {
   test("builds a default version 2 domain for USDC", () => {
@@ -116,6 +116,10 @@ describe("SIMPLE_PERMIT_TOKENS", () => {
     expect(versions?.[cbBTC]).toBe("2");
     expect(versions?.[stETH]).toBe("2");
     expect(versions?.[wstETH]).toBe("1");
+  });
+
+  test("omits weETH, whose permit domain name is not its ERC-20 name", () => {
+    expect(SIMPLE_PERMIT_TOKENS[ChainId.EthMainnet]?.[weETH]).toBeUndefined();
   });
 
   test("omits cbBTC on VNet, whose stored separator holds mainnet's chain id", () => {

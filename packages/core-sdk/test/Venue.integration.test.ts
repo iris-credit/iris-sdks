@@ -404,10 +404,10 @@ describe("venue parity (mainnet fork)", () => {
     "aave: pinned reserve tokens match the pool's onchain reserve tokens",
     { timeout: 30_000 },
     async ({ client }) => {
-      const { DAI, USDC, USDT, WBTC, cbBTC, WETH, wstETH } = tokens;
+      const { DAI, USDC, USDT, WBTC, cbBTC, WETH, wstETH, weETH } = tokens;
 
       await Promise.all(
-        [DAI, USDC, USDT, WBTC, cbBTC, WETH, wstETH].map(async (token) => {
+        [DAI, USDC, USDT, WBTC, cbBTC, WETH, wstETH, weETH].map(async (token) => {
           const reserve = await readContract(client, {
             address: aaveV3Pool,
             abi: aaveV3PoolAbi,
@@ -538,6 +538,54 @@ describe("venue parity (mainnet fork)", () => {
           abi: aaveV3PoolAbi,
           functionName: "supply",
           args: [tokens.WETH, collateral, account, 0],
+        }),
+        encodeFunctionData({
+          abi: aaveV3PoolAbi,
+          functionName: "borrow",
+          args: [tokens.USDC, maxBorrow + 1n, 2n, 0, account],
+        }),
+        encodeFunctionData({
+          abi: aaveV3PoolAbi,
+          functionName: "borrow",
+          args: [tokens.USDC, maxBorrow, 2n, 0, account],
+        }),
+      ]);
+
+      expect(statuses).toStrictEqual(["success", "reverted", "success"]);
+      expect(await client.balanceOf({ erc20: tokens.USDC })).toBe(maxBorrow);
+    },
+  );
+
+  test(
+    "aave: getMaxBorrowAmount matches the onchain borrow bound on weETH collateral",
+    { timeout: 60_000 },
+    async ({ client }) => {
+      const collateral = MathLib.WAD; // 1 weETH into USDC debt.
+      const timestamp = await client.timestamp();
+      const account = client.account.address;
+
+      const venue = await fetchVenue(
+        {
+          pod: "0x000000000000000000000000000000000000dEaD",
+          venueId: 0n,
+          data: "0x",
+          collateralToken: tokens.weETH,
+          debtToken: tokens.USDC,
+        },
+        client,
+      );
+      const maxBorrow = venue.getMaxBorrowAmount(collateral, { timestamp: timestamp + 2n }) ?? 0n;
+      expect(maxBorrow).toBeGreaterThan(0n);
+
+      await client.deal({ erc20: tokens.weETH, account, amount: collateral });
+      await client.setNextBlockTimestamp({ timestamp: timestamp + 1n });
+      await client.approve({ address: tokens.weETH, args: [aaveV3Pool, collateral] });
+
+      const statuses = await mineTogether(client, timestamp + 2n, aaveV3Pool, [
+        encodeFunctionData({
+          abi: aaveV3PoolAbi,
+          functionName: "supply",
+          args: [tokens.weETH, collateral, account, 0],
         }),
         encodeFunctionData({
           abi: aaveV3PoolAbi,
@@ -794,10 +842,10 @@ describe("venue parity (mainnet fork)", () => {
     "sparkLend: pinned reserve tokens match the pool's onchain reserve tokens",
     { timeout: 30_000 },
     async ({ client }) => {
-      const { DAI, USDC, USDT, WBTC, cbBTC, WETH, wstETH } = tokens;
+      const { DAI, USDC, USDT, WBTC, cbBTC, WETH, wstETH, weETH } = tokens;
 
       await Promise.all(
-        [DAI, USDC, USDT, WBTC, cbBTC, WETH, wstETH].map(async (token) => {
+        [DAI, USDC, USDT, WBTC, cbBTC, WETH, wstETH, weETH].map(async (token) => {
           const reserve = await readContract(client, {
             address: sparkLendPool,
             abi: sparkLendPoolAbi,
@@ -1117,6 +1165,37 @@ describe("venue parity (mainnet fork)", () => {
 
       expect(statuses).toStrictEqual(["success", "reverted", "success"]);
       expect(await client.balanceOf({ erc20: tokens.USDC })).toBe(maxBorrow);
+    },
+  );
+
+  test(
+    "sparkLend: getMaxBorrowAmount matches the onchain borrow bound on weETH collateral",
+    { timeout: 60_000 },
+    async ({ client }) => {
+      const collateral = MathLib.WAD; // 1 weETH into USDT debt.
+      const timestamp = await client.timestamp();
+      const account = client.account.address;
+
+      const venue = await fetchSparkLendVenue(
+        sparkLendView(timestamp),
+        { collateralToken: tokens.weETH, debtToken: tokens.USDT },
+        client,
+      );
+      const maxBorrow = venue.getMaxBorrowAmount(collateral, { timestamp: timestamp + 2n }) ?? 0n;
+      expect(maxBorrow).toBeGreaterThan(0n);
+
+      await client.deal({ erc20: tokens.weETH, account, amount: collateral });
+      await client.setNextBlockTimestamp({ timestamp: timestamp + 1n });
+      await client.approve({ address: tokens.weETH, args: [sparkLendPool, collateral] });
+
+      const statuses = await mineTogether(client, timestamp + 2n, sparkLendPool, [
+        sparkLendSupply(tokens.weETH, collateral, account),
+        sparkLendBorrow(tokens.USDT, maxBorrow + 1n, account),
+        sparkLendBorrow(tokens.USDT, maxBorrow, account),
+      ]);
+
+      expect(statuses).toStrictEqual(["success", "reverted", "success"]);
+      expect(await client.balanceOf({ erc20: tokens.USDT })).toBe(maxBorrow);
     },
   );
 

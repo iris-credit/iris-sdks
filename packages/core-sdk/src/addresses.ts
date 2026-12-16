@@ -82,6 +82,7 @@ export const CHAIN_ADDRESSES = defineChainAddresses({
       WETH: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
       stETH: "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84",
       wstETH: "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0",
+      weETH: "0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee",
     },
   },
   [ChainId.VNet]: {
@@ -117,6 +118,7 @@ export const CHAIN_ADDRESSES = defineChainAddresses({
       WETH: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
       stETH: "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84",
       wstETH: "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0",
+      weETH: "0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee",
     },
   },
 });
@@ -196,6 +198,10 @@ const MAINNET_AAVE_V3_TOKENS = {
     aToken: "0x0B925eD163218f6662a35e0f0371Ac234f9E9371",
     variableDebtToken: "0xC96113eED8cAB59cD8A66813bCB0cEb29F06D2e4",
   },
+  [CHAIN_ADDRESSES[ChainId.EthMainnet].tokens.weETH]: {
+    aToken: "0xBdfa7b7893081B35Fb54027489e2Bc7A38275129",
+    variableDebtToken: "0x77ad9BF13a52517AD698D65913e8D381300c8Bf3",
+  },
 } as const satisfies Readonly<Record<Address, AaveV3Tokens>>;
 
 /* Per-chain mapping of Aave V3 reserve underlyings to their aToken and variable debt
@@ -261,6 +267,10 @@ const MAINNET_SPARK_LEND_TOKENS = {
   [CHAIN_ADDRESSES[ChainId.EthMainnet].tokens.wstETH]: {
     spToken: "0x12B54025C112Aa61fAce2CDB7118740875A566E9",
     variableDebtToken: "0xd5c3E3B566a42A6110513Ac7670C1a86D76E13E6",
+  },
+  [CHAIN_ADDRESSES[ChainId.EthMainnet].tokens.weETH]: {
+    spToken: "0x3CFd5C0D4acAA8Faee335842e4f31159fc76B008",
+    variableDebtToken: "0xc2bD6d2fEe70A0A73a33795BdbeE0368AeF5c766",
   },
 } as const satisfies Readonly<Record<Address, SparkLendTokens>>;
 

@@ -23,7 +23,8 @@ export type PermitDomainVersion = "1" | "2";
  * each one signs. Verify a token against its live `DOMAIN_SEPARATOR()` before adding it, as
  * absent tokens route to Permit2. `VNet` is curated apart from mainnet: FiatTokenV2_1 (cbBTC)
  * freezes its domain separator at initialization, so on a fork it still verifies against
- * chain id 1.
+ * chain id 1. weETH stays off the list: its domain signs the name `EtherFi wrapped ETH`, not the
+ * `name()` that {@link getPermitTypedData} puts in the domain.
  */
 export const SIMPLE_PERMIT_TOKENS: Partial<
   Record<number, Partial<Record<Address, PermitDomainVersion>>>
