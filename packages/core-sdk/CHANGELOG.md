@@ -1,5 +1,11 @@
 # @iris-credit/core-sdk
 
+## 0.11.0
+
+### Minor Changes
+
+- [#174](https://github.com/iris-credit/iris-sdks/pull/174) [`126d412`](https://github.com/iris-credit/iris-sdks/commit/126d4127b89d15e260811a035a3cc261bbc87cf3) Thanks [@u-zzam](https://github.com/u-zzam)! - Add weETH on mainnet: `tokens.weETH` and its Aave V3 and SparkLend reserve tokens, so `getAToken`, `getVToken`, `getSparkLendSpToken`, `getSparkLendVToken` and `fetchVenue` take it as collateral. weETH is not on `SIMPLE_PERMIT_TOKENS`, so it is approved through Permit2.
+
 ## 0.10.0
 
 ### Minor Changes
