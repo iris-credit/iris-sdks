@@ -1,5 +1,12 @@
 # @iris-credit/iris-sdk
 
+## 0.5.5
+
+### Patch Changes
+
+- Updated dependencies [[`126d412`](https://github.com/iris-credit/iris-sdks/commit/126d4127b89d15e260811a035a3cc261bbc87cf3)]:
+  - @iris-credit/core-sdk@0.11.0
+
 ## 0.5.4
 
 ### Patch Changes
