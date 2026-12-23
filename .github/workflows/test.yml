@@ -50,9 +50,13 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
-      # Provides the anvil binary required by @iris-credit/test's vitest suite
+      # Provides the anvil binary required by @iris-credit/test's vitest suite.
+      # Pinned: on anvil 1.11.0 the getFunctionCalls fork test fails with
+      # "historical state needed to replay block ... is not available".
       - name: Set up Foundry
         uses: foundry-rs/foundry-toolchain@908c540300062bd5a7e473851cdb4282204cee09 # v1.9.1
+        with:
+          version: v1.10.1
 
       - name: Install
         run: pnpm install --frozen-lockfile
